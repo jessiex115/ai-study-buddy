@@ -1,6 +1,6 @@
 # Development roadmap
 
-**Current checkpoint:** Phase 0. The owner reviews Phase 1 before implementation begins.
+**Current checkpoint:** Phase 1B implemented. Phase 1C awaits owner confirmation.
 
 P0 work enables the core learning journey or closes a release blocker. P1 work improves capability, measurement, or portfolio quality. P2 work depends on evidence that it is worth maintaining. The audit records baseline behavior and the [PRD](PRD.md) defines the intended learner journey.
 

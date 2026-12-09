@@ -32,3 +32,7 @@ AI Study Buddy is a Streamlit prototype for AI literacy, responsible AI use, and
 ## Phase 1A handoff
 
 Phase 1A is approved. Use the README local setup and the versioned SQL migrations. Run the full Pytest suite with STUDYBUDDY_TEST_POSTGRES=1 in the configured local environment. Keep synthetic identities server-controlled and bind the demo to loopback. The earlier Phase 0 test and storage descriptions are historical. Obtain owner confirmation before starting Phase 1B.
+
+## Phase 1B handoff
+
+Use the versioned task registry and typed LLM adapters for Reflection. Follow docs/LLM_SERVICE.md for deterministic replay and metrics. Keep real provider calls out of the default test suite. After running migrations and full PostgreSQL regression tests, confirm the local monitoring schema contains only approved metadata. Phase 1C awaits owner confirmation.

@@ -7,7 +7,7 @@ def report_context(entries: list[dict], questions: list[dict], answers: dict) ->
         latest = entries[-1]
         journal = f"Task: {latest['task']}; Tool: {latest['tool']}; Usage: {latest['usage']}"[:6400]
     assessment = "\n".join(
-        f"Q: {question['text'][:500]}\nA: {answers[f'q{i}'][:500]}"
-        for i, question in enumerate(questions)
+        f"Reported choice: {answers[f'q{i}'][:500]}"
+        for i in range(len(questions))
     )
     return journal, assessment or "No submitted assessment"

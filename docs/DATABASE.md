@@ -26,3 +26,7 @@ GROUP BY 1 ORDER BY 1;
 ```
 
 Assessment starts, journal creation, and explicit report navigation are tracked separately. LLM usage tables are deferred to milestone 1B.
+
+## Phase 1B operational records
+
+Migration 002 adds llm_requests and llm_calls. Each request stores an optional learner reference, operation, provider, model, prompt version, start time, category, and pipeline outcome. Child attempts have a compound request/attempt key, latency, transport success flag, validation or error category, and nullable observed tokens. Migration 003 adds attempt start time. Request and attempt writes are atomic. Replaying a completed request UUID leaves its original trace intact. The tables have no prompt, response, journal, or exception-body columns. See the [metric definitions](LLM_SERVICE.md).

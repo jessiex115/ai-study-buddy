@@ -61,3 +61,7 @@ STUDYBUDDY_TEST_POSTGRES=1 .venv/bin/python -m pytest -q
 ```
 
 See the [database schema and migration guide](docs/DATABASE.md).
+
+## Structured Gemini feedback
+
+Run migrations after pulling develop. The predefined quiz and local report summary work without a key. To exercise the new service offline, run `.venv/bin/python -m evaluation.replay`. For saved operational metrics, load the local database environment and run `.venv/bin/python -m evaluation.metrics`. In the app, explicit generation actions use the server's configured Gemini credentials and may incur provider charges. See [LLM contracts and metrics](docs/LLM_SERVICE.md).

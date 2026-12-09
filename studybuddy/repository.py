@@ -6,6 +6,7 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
+from .llm import Trace
 from .reflection import JournalEntry, assessment_score
 
 
@@ -63,3 +64,16 @@ class ReflectionRepository:
         with self.connect() as conn:
             return conn.execute("SELECT * FROM habit_assessments WHERE learner_id=%s "
                                 "ORDER BY created_at DESC, id DESC", (self.owner,)).fetchall()
+
+    def record_llm(self, trace: Trace) -> None:
+        with self.connect() as conn:
+            inserted = conn.execute(
+                "INSERT INTO llm_requests (id,learner_id,operation,provider,model,prompt_version,outcome,category,occurred_at) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING id",
+                (trace.request_id,self.owner,trace.operation,trace.provider,trace.model,trace.version,trace.outcome,trace.category,trace.started_at)
+            ).fetchone()
+            if inserted:
+                with conn.cursor() as cursor:
+                    cursor.executemany("INSERT INTO llm_calls (request_id,attempt,latency_ms,received,outcome,input_tokens,output_tokens,total_tokens,started_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                                       [(trace.request_id,a.number,a.latency_ms,a.received,a.outcome,
+                                         a.input_tokens,a.output_tokens,a.total_tokens,a.started_at) for a in trace.attempts])

@@ -83,3 +83,7 @@ Implementation references for [Streamlit authentication](https://docs.streamlit.
 ## Implemented in Phase 1A
 
 The Reflection page now uses studybuddy/reflection.py for questionnaire parsing and scoring, service.py for bounded report context, provider.py for the Gemini boundary, and repository.py for owner-scoped transactions. database.py applies the SQL migrations. Local demo identity comes from a server environment allowlist. The database and event contracts are documented in [Reflection storage](DATABASE.md). An absent demo setting selects temporary session mode. A configured but unavailable database returns a visible error and preserves the draft for retry. Verified identity, RLS, LLM observability, and vector retrieval remain future work.
+
+## Implemented in Phase 1B
+
+Reflection now calls a typed provider boundary through llm.py. prompts.py versions the output contracts. Gemini and mock adapters share validation and recovery. Only metadata flows to PostgreSQL after a final outcome. See [service and evaluation](LLM_SERVICE.md).

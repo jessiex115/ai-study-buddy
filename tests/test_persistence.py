@@ -125,3 +125,48 @@ def test_unknown_identity(monkeypatch):
     monkeypatch.setenv("STUDYBUDDY_DEMO_USER", "unknown")
     with pytest.raises(ValueError):
         ReflectionRepository()
+
+
+def test_llm_aggregate_and_idempotency(database):
+    from studybuddy.llm import Trace, Attempt
+    query = (Path(__file__).parents[1] / "evaluation/metrics.sql").read_text()
+    trace = Trace("assessment", "mock", "fixture", "2", outcome="generated", category="valid")
+    trace.attempts = [Attempt(1,"timeout",10,False,None,None,None), Attempt(2,"valid",30,True,4,6,10)]
+    database.record_llm(trace)
+    database.record_llm(trace)
+    database.record_llm(Trace("assessment","mock","fixture","2",outcome="fallback",category="missing_key"))
+    with database.connect() as conn:
+        row = conn.execute(query).fetchone()
+    assert row["requests"] == row["provider_call_count"] == 2
+    assert row["provider_success_rate"] == row["pipeline_success_rate"] == row["fallback_rate"] == 0.5
+    assert row["first_pass_validity"] == 0
+    assert row["avg_ms"] == row["p50_ms"] == 20 and row["p95_ms"] == 29
+    assert row["avg_input_tokens"] == 4 and row["avg_output_tokens"] == 6 and row["avg_total_tokens"] == 10
+
+
+def test_upgrade_existing_assessment(monkeypatch):
+    if os.environ.get("STUDYBUDDY_TEST_POSTGRES") != "1":
+        pytest.skip("Enable the disposable PostgreSQL integration database.")
+    name = "studybuddy_test_" + uuid4().hex
+    with psycopg.connect(autocommit=True) as admin:
+        admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+        try:
+            monkeypatch.setenv("PGDATABASE", name)
+            monkeypatch.setenv("STUDYBUDDY_DEMO_USER","demo-a")
+            original = Path("studybuddy/migrations/001_reflection.sql")
+            with psycopg.connect() as conn:
+                conn.execute("CREATE TABLE schema_migrations (version text PRIMARY KEY)")
+                conn.execute(original.read_text())
+                conn.execute("INSERT INTO schema_migrations VALUES (%s)",(original.name,))
+            repo = ReflectionRepository()
+            repo.submit(uuid4(),"Legacy",FALLBACK_QUESTIONS,
+                        {f"q{i}":q["options"][1] for i,q in enumerate(FALLBACK_QUESTIONS)})
+            before = repo.assessments()
+            migrate()
+            migrate()
+            assert repo.assessments() == before
+            app = reflection()
+            click(app,"Your Personal Report")
+            assert app.metric[0].value == "8/24"
+        finally:
+            admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(name)))

@@ -28,7 +28,8 @@ class PrototypeAudit(unittest.TestCase):
         env = patch.dict(os.environ)
         env.start()
         self.addCleanup(env.stop)
-        os.environ.pop("STUDYBUDDY_DEMO_USER", None)
+        for name in ("STUDYBUDDY_DEMO_USER", "GOOGLE_API_KEY", "GEMINI_API_KEY"):
+            os.environ.pop(name, None)
 
     def start(self, page="Home.py"):
         app = AppTest.from_file(str(Path.cwd() / "Home.py"), default_timeout=10)
@@ -110,14 +111,12 @@ class PrototypeAudit(unittest.TestCase):
     def test_mocked_gemini_success_and_ordered_schema(self):
         at = self.reflection("Usage Habit Assessment")
         at.secrets["google"] = {"api_key": "fixture-only"}
-        items = [
-            {"question": f"Fixture {n}?", "options": ["A. One", "B. Two", "C. Three", "D. Four"]}
-            for n in range(8)
-        ]
+        from test_llm import questions
+        items = questions()["questions"]
         import json
         with patch("google.genai.Client") as client:
             request = client.return_value.models.generate_content
-            request.side_effect = [SimpleNamespace(text="OK"), SimpleNamespace(text=json.dumps({"questions": items}))]
+            request.side_effect = [SimpleNamespace(text='{"status":"OK"}'), SimpleNamespace(text=json.dumps({"questions": items}))]
             self.click(at, "Test Gemini Connection")
             self.assertIn("API returned a response", notices(at, "success"))
             self.click(at, "Generate Questions with Gemini")
@@ -143,7 +142,7 @@ class PrototypeAudit(unittest.TestCase):
                     else:
                         request.return_value = response
                     self.click(at, "Generate Questions with Gemini")
-                    request.assert_called_once()
+                    self.assertEqual(request.call_count, 2 if isinstance(response, TimeoutError) else 1)
                 self.assertIn(expected, notices(at, "info"))
                 self.assertEqual(len(at.radio), 8)
 
@@ -161,8 +160,10 @@ class PrototypeAudit(unittest.TestCase):
         at.secrets["google"] = {"api_key": "fixture-only"}
         with patch("google.genai.Client") as client:
             request = client.return_value.models.generate_content
-            request.return_value = SimpleNamespace(text="Fixture feedback")
+            from test_llm import report
+            import json
+            request.return_value = SimpleNamespace(text=json.dumps(report("Checked the source")))
             self.click(at, "Generate Comprehensive Feedback")
             request.assert_called_once()
             self.assertIn("Checked the source", request.call_args.kwargs["contents"])
-            self.assertIn("Fixture feedback", notices(at, "markdown"))
+            self.assertIn("Checked the source", notices(at, "text"))
