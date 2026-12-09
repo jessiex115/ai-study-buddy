@@ -20,3 +20,13 @@
 - Owner confirms Phase 1 scope and handles the previously flagged historical credential exposure. Online Gemini behavior needs a newly authorized secure configuration and synthetic input when a live test is approved.
 - A checked-in regression test suite, dependency lock, database migrations, and CI are Phase 1 deliverables. Live hosting settings and Python 3.11 compatibility still need separate verification.
 - The next proposed milestone is [persistent Usage Reflection](ROADMAP.md#recommended-first-implementation-milestone). Implementation begins after owner confirmation.
+
+## 2026-12-09 — Phase 1A persistent Reflection
+
+Implemented local PostgreSQL migrations, two server-configured synthetic learners, scoped journal history and deletion, immutable questionnaire snapshots, and transactional events. Fresh sessions restore submitted results. Reports send at most the latest entry and one submitted assessment to the optional provider. Reflection now owns its page selection state independently of Literacy.
+
+The P0 historical key incident has owner-reported remediation. The owner reported deleting the old key in Google AI Studio and believes the replacement is active. Deployment secrets, provider status and billing were not inspected. The acceptance suite used simulated responses and no-key fallbacks.
+
+Docker Compose started PostgreSQL 16 on loopback. The migration ran on an empty volume and on disposable integration databases. Initial results were seven passing tests and two AppTest path failures. Correcting the harness entry point and expanding coverage produced 13 passing tests with three passing subtests, zero failures and zero skips. A fresh Python process recovered both records. Tests also exercised duplicate submissions, rollback after an actual SQL error, foreign-owner access attempts, session restoration, event fields, database outage, and page navigation. Dependency consistency passed. Live Gemini and production authentication remain unverified.
+
+Milestone 1B awaits owner approval. Its proposed scope is a typed provider contract, structured responses, and privacy-conscious call metrics.

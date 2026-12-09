@@ -30,3 +30,34 @@ Reference: Long, D., & Magerko, B. (2020). What is AI literacy? competencies and
 - **Python**  
 - **Streamlit** – for building a clean and interactive web interface  
 - **google-genai API** – for dynamic question generation & personalized recommendations  
+
+## Local PostgreSQL reflection demo
+
+Use Python 3.12 and Docker Compose. These steps run the English Streamlit app with a persistent synthetic learner on loopback. On a fresh checkout, create an ignored local configuration once.
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+(umask 077; set -C; sed "s/^PGPASSWORD=$/PGPASSWORD=$(openssl rand -hex 24)/" .env.example > .env)
+```
+
+From the repository root, start the database, load the local environment into the shell, apply migrations, and run the app.
+
+```bash
+docker compose up -d --wait
+set -a
+source .env
+set +a
+.venv/bin/python -m studybuddy.database
+.venv/bin/python -m streamlit run Home.py --server.address=127.0.0.1
+```
+
+In AI Usage Reflection, save an example journal, choose the predefined questionnaire, and submit it. Reopen the app to see the saved history. To try the second synthetic learner, restart the app with `STUDYBUDDY_DEMO_USER=demo-b` in its process environment. The selector is server-side and applies to every browser connected to that process. Use synthetic content only. With the variable unset, Reflection keeps the original temporary session mode.
+
+Run the following in the configured shell. The integration suite creates and removes its own randomly named databases. Stopping the development database with `docker compose stop` preserves its volume.
+
+```bash
+STUDYBUDDY_TEST_POSTGRES=1 .venv/bin/python -m pytest -q
+```
+
+See the [database schema and migration guide](docs/DATABASE.md).

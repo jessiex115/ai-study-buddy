@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Set PGPASSWORD in .env}
+      POSTGRES_DB: studybuddy
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - reflection_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d studybuddy"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+volumes:
+  reflection_data:

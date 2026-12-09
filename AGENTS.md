@@ -21,10 +21,14 @@ AI Study Buddy is a Streamlit prototype for AI literacy, responsible AI use, and
 
 - Reuse the existing local checkout and confirm that `origin` is [the existing GitHub repository](https://github.com/jessiex115/AI-Study-Buddy). Fetch and inspect status and branch divergence before starting. Preserve existing changes.
 - Use `develop` for incremental work and keep `main` stable. After the milestone's checks pass, review the diff, update the project log, and use an English commit message. Push only to `develop` and verify the remote commit.
-- Obtain owner approval before merging to `main`, changing the live deployment, using paid services, running destructive Git operations, removing important features or files, or making major hard-to-reverse architectural changes. Close Phase 0 and wait for the owner's confirmation before starting Phase 1.
+- Obtain owner approval before merging to `main`, changing the live deployment, using paid services, running destructive Git operations, removing important features or files, or making major hard-to-reverse architectural changes. Follow the milestone approval recorded below.
 
 ## Testing
 
 - Phase 0 ran with Python 3.12.5, Streamlit 1.68.0, and `google-genai` 3.8.0. The repository has no checked-in test suite at this baseline.
 - For changes to existing flows, smoke-test the actual Streamlit entry point and affected pages with Streamlit AppTest. Cover the no-key fallback and mock provider success, malformed or empty output, and transient failure where applicable.
-- Introduce Pytest with service unit tests and integration tests in Phase 1. Keep default CI offline and deterministic. When persistence arrives, exercise migrations, reload, duplicate submissions, transaction failures, and two-user isolation. Gate optional live checks on explicitly available credentials and an approved budget.
+- Use Pytest for service and PostgreSQL integration tests. Keep default CI offline and deterministic. When persistence arrives, exercise migrations, reload, duplicate submissions, transaction failures, and two-user isolation. Gate optional live checks on explicitly available credentials and an approved budget.
+
+## Phase 1A handoff
+
+Phase 1A is approved. Use the README local setup and the versioned SQL migrations. Run the full Pytest suite with STUDYBUDDY_TEST_POSTGRES=1 in the configured local environment. Keep synthetic identities server-controlled and bind the demo to loopback. The earlier Phase 0 test and storage descriptions are historical. Obtain owner confirmation before starting Phase 1B.

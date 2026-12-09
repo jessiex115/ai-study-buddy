@@ -18,3 +18,8 @@ __pycache__/
 *.db
 *.sqlite
 *.sqlite3
+.pgpass
+*.pem
+*.key
+*.sqlite-wal
+*.sqlite-shm

@@ -79,3 +79,7 @@ Capture sanitized outcome categories such as timeout, rate limit, provider failu
 | Docker Compose for development data services | Use local reproducible infrastructure before choosing a managed deployment. Add an app image when staging and production requirements justify it. |
 
 Implementation references for [Streamlit authentication](https://docs.streamlit.io/develop/concepts/connections/authentication), [Gemini structured outputs](https://ai.google.dev/gemini-api/docs/structured-output), [Gemini Function Calling](https://ai.google.dev/gemini-api/docs/function-calling), and [pgvector queries and filtering](https://github.com/pgvector/pgvector).
+
+## Implemented in Phase 1A
+
+The Reflection page now uses studybuddy/reflection.py for questionnaire parsing and scoring, service.py for bounded report context, provider.py for the Gemini boundary, and repository.py for owner-scoped transactions. database.py applies the SQL migrations. Local demo identity comes from a server environment allowlist. The database and event contracts are documented in [Reflection storage](DATABASE.md). An absent demo setting selects temporary session mode. A configured but unavailable database returns a visible error and preserves the draft for retry. Verified identity, RLS, LLM observability, and vector retrieval remain future work.

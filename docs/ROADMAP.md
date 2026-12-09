@@ -43,3 +43,11 @@ These are proposed targets and setup requirements. No benchmark or learner outco
 | Learning outcomes | If an approved pilot runs, use paired unaided pre/post transfer tasks and a consistent rubric with clear learner consent. | Report participant counts, missing data, assistance conditions, and study limitations. Product engagement and model benchmark scores do not measure learning gains. |
 
 Version the test corpus, judge rubric, fixtures, prompts, and runtime configuration. Publish run dates, model versions, sample counts, and reproducible commands. Use confidence intervals when the sample and design support them. When tradeoffs favor a simpler implementation, record the measurements and the decision.
+
+## Phase 1 milestone split
+
+| Milestone | Scope and gate |
+| --- | --- |
+| 1A | Modular Reflection, PostgreSQL migrations, owner-scoped persistence, narrow events, offline and real-database acceptance tests. See the development log. |
+| 1B | After owner confirmation, type the provider interface and outputs, validate prompt and response limits, record sanitized model-call outcomes, latency and available token counts. Verify success and failure paths with fixtures. |
+| 1C | Expand regression and migration coverage, fix prioritized prototype regressions, and run PostgreSQL and no-key UI tests in CI. Challenges and Forum defects remain in the backlog. |

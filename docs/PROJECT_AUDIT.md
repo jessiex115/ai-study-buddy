@@ -58,7 +58,7 @@ The local Streamlit server returned HTTP 200 for both the application shell and 
 
 | Priority | Finding | Disposition |
 | --- | --- | --- |
-| P0 security | A Google API-key-shaped value was found in public Git history. The secret file had been removed from the current tree. Credential validity and revocation were unverified. | The owner was notified privately. Revoke the old credential if active, replace the deployment secret if affected, and review usage through authorized channels. Any history rewrite or production secret change requires explicit approval. |
+| P0 security | A Google API-key-shaped value was found in public Git history. The secret file had been removed from the current tree. Credential validity and revocation were unverified. | Owner-reported remediation on 2026-12-09: the owner deleted the old key in AI Studio and believes the replacement is in use. Any history rewrite or production secret change requires explicit approval. |
 | P0 before hosted private data | The prototype has no verified identity, durable ownership boundary, user deletion, or input retention controls. | Add ownership and deletion tests before hosted learner profiles or documents. Keep public demos synthetic until these controls are in place. |
 | P1 security and privacy | The devcontainer disables browser protections. Prompts have weak untrusted-data boundaries, unbounded journal context, and potential provider-error logging exposure. Forum resources accept arbitrary user-entered URLs. | Keep browser protections enabled in future launch configuration. Introduce input and context limits, sanitized logging, validated citations/tool arguments, and permitted URL schemes before wider feature exposure. |
 | P1 learning validity | A self-report score may be over-interpreted, and challenge praise can appear without authentic task evidence. | Keep the existing self-report disclaimer. Replace automatic praise with honest submission states, then introduce versioned rubrics and observable evidence in the challenge slice. |
@@ -66,3 +66,7 @@ The local Streamlit server returned HTTP 200 for both the application shell and 
 | P2 content and UX | Four literacy modules contain stub resources, the forum implies peer activity, and static content and styling are repeated across pages. | Connect the modules to curated, licensed content and preserve the forum as a clearly labeled session demo. Defer a production community until ownership and moderation requirements justify it. |
 
 The proposed learning loop, technology tradeoffs, and delivery gates are in the [PRD](PRD.md), [architecture](ARCHITECTURE.md), and [roadmap](ROADMAP.md).
+
+## Phase 1A security follow-up
+
+**P0 historical credential exposure — owner-reported remediation.** On 2026-12-09 the owner reported deleting the old key in Google AI Studio and believed a replacement was in use. Provider-side revocation and active deployment configuration were not independently verified. The old key was never tested. Local acceptance uses predefined questions and simulated provider boundaries. Keep replacement credentials in ignored local secrets or the hosting secret manager.
